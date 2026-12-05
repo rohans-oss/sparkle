@@ -1,0 +1,35 @@
+import re
+
+def score_backlog(items):
+    scores = []
+    for item in items:
+        if item["effort"] > 0:
+            score = round(item["value"] / item["effort"], 2)
+            scores.append((item["id"], score))
+    return sorted(scores, key=lambda x: (-x[1], x[0]))
+
+def validate_user_story(story):
+    if not isinstance(story, str):
+        return False
+    pattern = r"As a (.+?), I want (.+?), so that (.+)"
+    return re.fullmatch(pattern, story.strip()) is not None and all(
+        part.strip() for part in re.fullmatch(pattern, story.strip()).groups()
+    )
+
+
+    items = [{"id": "B2", "value": 8, "effort": 2},
+         {"id": "B1", "value": 9, "effort": 3}]
+print(score_backlog(items))
+print(validate_user_story("As a support agent, I want refunds, so that customers stay"))
+
+
+assert score_backlog([]) == []
+assert score_backlog([{"id":"B3","value":10,"effort":0}, {"id":"B4","value":8,"effort":-2}]) == []
+assert score_backlog([{"id":"B2","value":4,"effort":2}, {"id":"B1","value":6,"effort":3}]) == [("B1",2.0),("B2",2.0)]
+assert validate_user_story("As a support agent, I want refunds, so that customers stay")
+assert not validate_user_story("As a , I want refunds, so that customers stay")
+assert not validate_user_story("As a user, I want , so that I save time")
+assert not validate_user_story("As a user, I want reports, so that ")
+assert not validate_user_story("I want reports")
+assert not validate_user_story(123)
+print("All tests passed!")
