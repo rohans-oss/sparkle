@@ -1,6 +1,3 @@
-day13/solution.py
-====================
-
 import math
 
 
